@@ -74,10 +74,10 @@ function resolveSosCapability(command) {
   return 'sos:research';
 }
 
-async function sosRequest(command, idempotencyKey, raw = process.env) {
-  const apiUrl = String(raw.TITAN_SOS_API_URL ?? '').trim().replace(/\/$/, '')
-  const token = String(raw.TITAN_SOS_API_TOKEN ?? '').trim()
-  const organizationId = String(raw.TITAN_SOS_ORGANIZATION_ID ?? '').trim()
+export async function sosRequest(command, idempotencyKey, raw = process.env) {
+  const apiUrl = String(raw.TITAN_API_URL ?? '').trim().replace(/\/+$/, '')
+  const token = String(raw.TITAN_SOS_CROSS_HEAD_TOKEN ?? '').trim()
+  const organizationId = String(raw.TITAN_SOS_CROSS_HEAD_ORGANIZATION_ID ?? '').trim()
   if (!apiUrl || !token || !organizationId) {
     return {
       state: 'interface-required',
@@ -89,7 +89,12 @@ async function sosRequest(command, idempotencyKey, raw = process.env) {
   let validUrl = false
   try {
     const parsed = new URL(apiUrl)
-    validUrl = parsed.protocol === 'https:' || (parsed.protocol === 'http:' && raw.NODE_ENV !== 'production')
+    validUrl =
+      (parsed.protocol === 'https:' || (parsed.protocol === 'http:' && raw.NODE_ENV !== 'production')) &&
+      !parsed.username &&
+      !parsed.password &&
+      !parsed.search &&
+      !parsed.hash
   } catch {}
 
   if (!validUrl) {
@@ -143,11 +148,29 @@ async function sosRequest(command, idempotencyKey, raw = process.env) {
       }
     }
 
+    const request = body?.request
+    const requestStatus = request?.status
+    if (
+      !request ||
+      typeof request.id !== 'string' ||
+      !['accepted', 'approval_required'].includes(requestStatus) ||
+      typeof request.approvalRequired !== 'boolean' ||
+      (body?.state !== undefined && body.state !== requestStatus)
+    ) {
+      return {
+        state: 'rejected',
+        head: TITAN_HEADS.TITAN_SOS,
+        message: 'TITAN.SOS returned an invalid cross-head response.',
+        correlationId: body?.correlationId ?? correlationId,
+      }
+    }
+
     return {
-      state: body?.state ?? 'queued',
+      state: requestStatus,
       head: TITAN_HEADS.TITAN_SOS,
-      requestId: body?.requestId ?? body?.request?.id ?? null,
-      approvalRequired: body?.approvalRequired ?? true,
+      requestId: request.id,
+      approvalRequired: request.approvalRequired,
+      replayed: body?.replayed === true,
       correlationId: body?.correlationId ?? correlationId,
     }
   } catch (error) {
@@ -194,8 +217,8 @@ export function titanServer() {
     version: '1.0.0',
     instructions:
       'TITAN Commerce OS bridge. Use titan_health before claiming TITAN is reachable. ' +
-      'Use titan_command for business commands that should enter TITAN Mission Control. ' +
-      'The command is submitted through the private owner API and is never reported as queued unless TITAN confirms it.',
+      'Use titan_command for business commands that should enter TITAN Mission Control and titan_route for governed TITAN/SOS routing. ' +
+      'A TITAN.SOS accepted response confirms durable request intake only, not research execution or completion. Production requests remain approval-gated.'
     alwaysLoad: true,
     tools: [
       tool(
@@ -232,7 +255,7 @@ export function titanServer() {
       ),
       tool(
         'titan_route',
-        'Route an executive command to JARVIS, TITAN, or TITAN.SOS. TITAN.SOS execution is never claimed unless its authenticated cross-head interface is actually configured.',
+        'Route an executive command to TITAN or TITAN.SOS. SOS acceptance confirms request intake only; it does not claim that a worker executed or completed the work. Production requests require approval.',
         headCommandSchema,
         async ({ command, head, idempotencyKey }) => {
           const result = await headRouter.route({ command, head, idempotencyKey })
