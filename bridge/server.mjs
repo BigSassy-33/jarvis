@@ -29,6 +29,7 @@ import { openRemote, proxyError, vetTarget, PROXY_UA } from './net.mjs'
 import { probeUrl, renderPage } from './page.mjs'
 import { resolveVoiceProvider, tryVoiceStudioSpeech, tryVoiceStudioTranscription, voiceStudioAvailable } from './voicestudio.mjs'
 import { titanServer } from './titan.mjs'
+import { isTitanToolAllowed } from './tool-policy.mjs'
 
 const PORT = Number(process.env.JARVIS_BRIDGE_PORT ?? 8787)
 
@@ -282,6 +283,10 @@ function decideTool(name) {
     if (server === 'jarvis_eyes') return true
 
     const tool = mcpToolOf(name)
+    // TITAN's health/status tools are read-only. Commands, SOS routing, and
+    // workforce submissions require the explicit JARVIS_ALLOW_WRITES opt-in.
+    if (server === 'titan') return isTitanToolAllowed(tool, ALLOW_WRITES)
+
     if (EFFECTFUL_VERB.test(tool) && !VETO_EXEMPT.has(`${server}__${tool}`)) {
       return ALLOW_WRITES
     }
