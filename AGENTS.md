@@ -3,6 +3,14 @@
 ## Mission
 This repository is the production-oriented JARVIS face, bridge, and integration shell for Project TITAN. Preserve existing working behavior while extending the system incrementally.
 
+## Permanent TITAN authority synchronization
+- Before architecture or integration work, read `PROJECT_TITAN_AUTHORITY.md`.
+- The canonical master directive and business-system architecture live in `BigSassy-33/titan-commerce-os`; this repository is the JARVIS interface and bridge only.
+- JARVIS is the executive interface, not a second TITAN application, database, identity provider, or system of record.
+- Route TITAN and SOS commands through the single `titan` MCP server and the documented TITAN API contracts. Do not add a competing `titan_sos` server when `titan_route` already provides the governed route.
+- Treat SOS acceptance as request intake, not execution or completion, until a verified worker/dispatcher processes the request.
+- Keep the authority manifest's version and master-directive blob SHA synchronized. If it is stale or the canonical directive is unavailable, stop architecture-changing work and report the synchronization blocker.
+
 ## Non-negotiable rules
 - Inspect existing code and configuration before editing.
 - Prefer the smallest coherent change that satisfies the requirement.
