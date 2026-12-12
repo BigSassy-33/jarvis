@@ -35,6 +35,22 @@ The request uses:
 
 A command is reported as queued only after TITAN returns a successful response.
 
+## Governed TITAN.SOS requests
+
+JARVIS submits SOS work through the existing `titan_route` tool and the canonical TITAN API boundary. Do not create a separate MCP server or independent SOS database.
+
+Server-side configuration:
+- `TITAN_API_URL`
+- `TITAN_SOS_CROSS_HEAD_TOKEN`
+- `TITAN_SOS_CROSS_HEAD_ORGANIZATION_ID`
+- `TITAN_SOS_API_TIMEOUT_MS` (optional)
+
+The API-side token must be scoped to the approved organization and cross-head capability. Never expose these values in Vite/browser variables or commit them to source control.
+
+The request includes the JARVIS source head, TITAN.SOS target head, organization scope, capability, correlation ID, and idempotency key. A confirmed `accepted` state means durable request intake only. It is not proof of research execution, production mutation, or completion. Production requests return `approval_required` and remain subject to the TITAN owner-approval workflow.
+
+Production connectivity remains blocked until the cross-head persistence migration is reviewed and approved, the API-side token and organization scope are provisioned, and a real authenticated request/replay test passes.
+
 ## Fallback behavior
 
 If TITAN is not configured or reachable, JARVIS does not fabricate a queued execution.
