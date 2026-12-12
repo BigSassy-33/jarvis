@@ -9,9 +9,9 @@
 - **Execution roadmap:** `docs/MASTER_ROADMAP.md`
 - **Execution evidence:** `docs/TITAN_EXECUTION_LEDGER.md`
 - **Production baseline:** `docs/PRODUCTION_BASELINE.md`
-- **Proposed canonical source commit:** `89fff0ae3c393a94bdbf1bf7924eeb5e88aa106f`
+- **Canonical main merge commit:** `45dda4e3e1a03e1448b54a77a86c25d3b427f928`
 - **Source branch:** `docs/project-titan-master-authority`
-- **Synchronization state:** `PENDING_CANONICAL_MERGE`
+- **Synchronization state:** `SYNCED_TO_CANONICAL_MAIN`
 - **Last synchronized:** 2026-12-12
 
 ## Authority rules
@@ -21,7 +21,7 @@
 3. TITAN.SOS is a governed experimental/research mode. A cross-head request being accepted means only that the request was durably recorded; it does not mean a worker executed it.
 4. Keep one JARVIS-to-TITAN/SOS integration boundary. Use the existing `titan` MCP server and `titan_route`; do not create a second competing SOS MCP server.
 5. Update this manifest in the same coordinated change whenever the master directive version or blob SHA changes.
-6. Do not treat the master directive as merged until its source PR is merged and the canonical `main` path resolves to the recorded blob SHA.
+6. Canonical merge verified on 2026-12-12: the `main` path resolves to blob SHA `8b58f13c5d48857d6f8206aba734d9545cbf0746`.
 
 ## Runtime and cost status
 
