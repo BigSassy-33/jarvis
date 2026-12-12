@@ -6,19 +6,21 @@ searches the web, generates images, drives your phone, reads your mail. The face
 is a web page (React + Vite + Three.js + custom GLSL). The brain is Claude Code,
 run headless as a library.
 
-**The only subscription you need is Claude Code.** No API keys, no OpenAI
-account, no cloud bill — the brain runs on your existing Claude Code login, and
-the heavy work (the model itself) runs on Anthropic's servers, so even a low-end
-laptop only has to draw the interface. **ElevenLabs is an optional add-on** that
-gives JARVIS a much better voice and sharper hearing; without it he speaks and
-listens through the browser's own speech, and everything still works.
+**Runtime dependency:** the current local JARVIS brain uses an authenticated
+Claude Code login. That may require a paid subscription and is not a free-tier
+guarantee. JARVIS is an optional executive interface; it is not a prerequisite
+for TITAN Commerce OS or its core business services. No separate API key is
+required when using the existing Claude Code login. **ElevenLabs is optional**;
+without it, JARVIS can use browser speech capabilities.
 
 ---
 
 ## Requirements
 
-**In one line:** a Claude Code subscription, plus two free things every computer
-can have — Node.js and Chrome. That's the whole list.
+**Local JARVIS prerequisites:** an authenticated Claude Code login, Node.js,
+and Chrome. The Claude Code account may be paid; use JARVIS only if that runtime
+and its cost are acceptable. TITAN's core architecture must remain operable
+without making this local JARVIS runtime a mandatory dependency.
 
 - **Claude Code, installed and logged in** — this is the only account you need.
   Install it with the official method — `npm install -g @anthropic-ai/claude-code`,
@@ -247,7 +249,7 @@ Everything is optional in bridge mode. Frontend settings live in `.env.local`
 
 ### TITAN integration
 
-The bridge can route executive commands to TITAN and can use an authenticated cross-head boundary for TITAN.SOS. Production SOS requests require TITAN_SOS_API_URL and TITAN_SOS_API_TOKEN; the adapter sends explicit source/target head identifiers, a correlation ID, and an idempotency key. The bridge never reports an SOS request as successful when the boundary is unconfigured or unreachable.
+The bridge can route executive commands to TITAN and submit governed cross-head requests to TITAN.SOS through the existing `titan_route` tool. SOS uses the canonical server-side `TITAN_API_URL`, `TITAN_SOS_CROSS_HEAD_TOKEN`, and `TITAN_SOS_CROSS_HEAD_ORGANIZATION_ID` settings. It sends explicit source/target head identifiers, a correlation ID, and an idempotency key. An `accepted` response means the request was durably recorded; it does not mean a worker executed or completed it. Production requests remain approval-gated.
 
 ### Adding an ElevenLabs key
 
