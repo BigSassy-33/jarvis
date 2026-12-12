@@ -218,7 +218,7 @@ export function titanServer() {
     instructions:
       'TITAN Commerce OS bridge. Use titan_health before claiming TITAN is reachable. ' +
       'Use titan_command for business commands that should enter TITAN Mission Control and titan_route for governed TITAN/SOS routing. ' +
-      'A TITAN.SOS accepted response confirms durable request intake only, not research execution or completion. Production requests remain approval-gated.'
+      'A TITAN.SOS accepted response confirms durable request intake only, not research execution or completion. Production requests remain approval-gated.',
     alwaysLoad: true,
     tools: [
       tool(
