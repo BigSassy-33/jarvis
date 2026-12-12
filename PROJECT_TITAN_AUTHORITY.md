@@ -5,12 +5,11 @@
 - **Canonical repository:** `BigSassy-33/titan-commerce-os`
 - **Master directive:** `docs/PROJECT_TITAN_MASTER_DIRECTIVE.md`
 - **Master directive blob SHA:** `8b58f13c5d48857d6f8206aba734d9545cbf0746`
+- **Canonical main merge commit:** `45dda4e3e1a03e1448b54a77a86c25d3b427f928`
 - **Detailed architecture:** `docs/UNIFIED_TITAN_HOLDINGS_SPEC_V1.md`
 - **Execution roadmap:** `docs/MASTER_ROADMAP.md`
 - **Execution evidence:** `docs/TITAN_EXECUTION_LEDGER.md`
 - **Production baseline:** `docs/PRODUCTION_BASELINE.md`
-- **Canonical main merge commit:** `45dda4e3e1a03e1448b54a77a86c25d3b427f928`
-- **Source branch:** `docs/project-titan-master-authority`
 - **Synchronization state:** `SYNCED_TO_CANONICAL_MAIN`
 - **Last synchronized:** 2026-12-12
 
